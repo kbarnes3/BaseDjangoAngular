@@ -42,4 +42,29 @@ describe('ThemeSwitcherComponent', () => {
     themeService.setTheme('auto');
     expect(component.getThemeIcon()).toBe('contrast');
   });
+
+  describe('when storage is blocked', () => {
+    const blocked = (): never => {
+      throw new DOMException('Blocked', 'SecurityError');
+    };
+
+    beforeEach(() => {
+      vi.spyOn(Storage.prototype, 'getItem').mockImplementation(blocked);
+      vi.spyOn(Storage.prototype, 'setItem').mockImplementation(blocked);
+    });
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it('should fall back to the auto theme', () => {
+      expect(new ThemeService().getCurrentTheme()).toBe('auto');
+    });
+
+    it('should still switch themes', () => {
+      themeService.setTheme('dark');
+      expect(component.getThemeIcon()).toBe('dark_mode');
+      expect(document.documentElement.classList.contains('dark')).toBe(true);
+    });
+  });
 });

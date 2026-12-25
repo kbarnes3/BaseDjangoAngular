@@ -18,12 +18,21 @@ export class ThemeService {
   }
 
   private getStoredTheme(): Theme {
-    const stored = localStorage.getItem(this.STORAGE_KEY) as Theme;
-    return stored || 'auto';
+    try {
+      const stored = localStorage.getItem(this.STORAGE_KEY) as Theme;
+      return stored || 'auto';
+    } catch {
+      // Browser settings can block storage
+      return 'auto';
+    }
   }
 
   setTheme(theme: Theme): void {
-    localStorage.setItem(this.STORAGE_KEY, theme);
+    try {
+      localStorage.setItem(this.STORAGE_KEY, theme);
+    } catch {
+      console.warn('Failed to save theme preference to localStorage');
+    }
     this.themeSubject.next(theme);
     this.applyTheme(theme);
   }
