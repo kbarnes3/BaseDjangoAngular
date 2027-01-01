@@ -25,8 +25,40 @@ Set-Item function:global:Start-Django {
 } -Force
 
 Set-Item function:global:Start-Server {
-    Start-Angular
-    Start-Django
+    param(
+        [switch]$Async,
+        [switch]$OpenBrowser
+    )
+    $npmArgs = @("start")
+    if ($OpenBrowser) {
+        $npmArgs += "--"
+        $npmArgs += "--open"
+    }
+
+    $project_root = Split-Path $PSScriptRoot
+    $backend_dir = Join-Path $project_root "back"
+    $node_root = Join-Path $project_root "front"
+    # cmd /k keeps the window open so any startup errors stay readable
+    $django = Start-Process cmd.exe -ArgumentList "/k", "..\.venv\Scripts\python.exe manage.py runserver" -WorkingDirectory $backend_dir -PassThru
+
+    if ($Async) {
+        Invoke-Npm -Async $npmArgs
+        return
+    }
+
+    Push-Location $node_root
+    try {
+        # Bypass npm.cmd, since its "Terminate batch job (Y/N)?" prompt on Ctrl+C would delay the cleanup below
+        $npm_cli = Join-Path (& npm.cmd root --global) "npm\bin\npm-cli.js"
+        & node.exe $npm_cli @npmArgs
+    }
+    finally {
+        Pop-Location
+        # Stop the whole process tree, since runserver's autoreloader runs as a descendant of the window
+        if (-not $django.HasExited) {
+            & taskkill.exe /PID $django.Id /T /F | Out-Null
+        }
+    }
 } -Force
 
 Set-Item function:global:Update-DevEnvironment {
