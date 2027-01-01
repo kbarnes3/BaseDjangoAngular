@@ -48,7 +48,7 @@ The expected entry point is `scripts\Console.ps1`, which sets up / refreshes the
 - `Invoke-Manage <args>` — runs `back/manage.py` in the venv with cwd set to `back/`. **Always use this (or run from `back/`) rather than invoking `manage.py` from the repo root** — Django apps are imported as top-level names (`common`, `users`, `newdjangosite`), not as `back.users`.
 - `Invoke-Ng <args>` / `Invoke-Npm <args>` — run from `front/`.
 - `Invoke-Fabric <args>` — runs Fabric tasks.
-- `Start-Server` — launches `ng serve` and `manage.py runserver` together. The Angular dev server proxies API calls per `front/proxy.conf.json`.
+- `Start-Server` — runs `ng serve` in the current window and `manage.py runserver` in a new one; Ctrl+C stops both. `-Async` runs both in new windows, and `-OpenBrowser` opens the site. The Angular dev server proxies API calls per `front/proxy.conf.json`.
 - `Update-DevEnvironment` — re-runs `scripts\Update.ps1`.
 
 `scripts\Setup.ps1 -GitClean` wipes untracked files including the local sqlite db.
